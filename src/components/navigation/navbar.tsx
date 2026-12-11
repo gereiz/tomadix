@@ -86,6 +86,7 @@ export function Navbar() {
   const navLinks = [
     { href: "/dashboard", label: "Painel", icon: "📊" },
     { href: "/projects", label: "Projetos", icon: "✨" },
+    { href: "/estudio", label: "Estúdio Viral", icon: "🎬" },
     { href: "/studio", label: "Análise de imagem", icon: "🎞️" },
     { href: "/workspace", label: "Biblioteca", icon: "🗂️" },
     ...(user?.isPlatformAdmin

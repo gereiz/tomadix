@@ -82,6 +82,80 @@ export async function degradeImage(
     .toBuffer();
 }
 
+/**
+ * Quadro de fita de camcorder caseira (alvo: miniatura VHS do Estúdio). Reduz para ~400px, desloca o vermelho
+ * para a direita e o azul para a esquerda (franja vermelha/ciano), dessatura puxando para bege/marrom,
+ * levanta o preto, estoura as luzes altas, soma linhas horizontais e ruído, e reamplia mole.
+ * Saída limitada a 1080px de largura.
+ */
+export async function vhsImage(input: Buffer, options?: { seed?: number }): Promise<Buffer> {
+  const meta = await sharp(input).rotate().metadata();
+  const outW = Math.min(meta.width ?? 1024, 1080);
+  const outH = Math.round(((meta.height ?? 1024) * outW) / (meta.width ?? 1024));
+  const w = 400;
+  const h = Math.max(64, Math.round((outH * w) / outW));
+
+  const { data } = await sharp(input)
+    .rotate()
+    .resize(w, h, { fit: "fill" })
+    .removeAlpha()
+    .blur(0.5)
+    .modulate({ saturation: 0.8 })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const ruido = noiseBuffer(w, h, 4, options?.seed);
+  const out = Buffer.alloc(w * h * 3);
+  const px = (x: number, y: number, c: number) => data[(y * w + Math.max(0, Math.min(w - 1, x))) * 3 + c];
+  for (let y = 0; y < h; y++) {
+    const linha = y % 3 === 0 ? 0.975 : 1; // linhas horizontais leves
+    for (let x = 0; x < w; x++) {
+      const n = ruido[y * w + x] - 128;
+      const rgb = [px(x - 1, y, 0) * 1.04, px(x, y, 1), px(x + 1, y, 2) * 0.9]; // franja + tom quente
+      for (let c = 0; c < 3; c++) {
+        let v = 12 + rgb[c] * 0.92; // preto levemente leitoso
+        if (v > 200) v += (v - 200) * 0.7; // luzes altas estouram
+        out[(y * w + x) * 3 + c] = Math.max(0, Math.min(255, Math.round(v * linha + n)));
+      }
+    }
+  }
+
+  const pequeno = await sharp(out, { raw: { width: w, height: h, channels: 3 } }).jpeg({ quality: 45 }).toBuffer();
+  return sharp(pequeno).resize(outW, outH, { fit: "fill", kernel: "cubic" }).blur(0.8).jpeg({ quality: 82 }).toBuffer();
+}
+
+/**
+ * Cópia de foto colorida antiga (alvo: miniatura Vintage do Estúdio). Resolução normal, mas macia, dessaturada,
+ * com contraste baixo, preto levantado para cinza-marrom, claros cremosos e grão fino de papel.
+ * Saída limitada a 1080px de largura.
+ */
+export async function vintageImage(input: Buffer, options?: { seed?: number }): Promise<Buffer> {
+  const meta = await sharp(input).rotate().metadata();
+  const w = Math.min(meta.width ?? 1024, 1080);
+  const h = Math.round(((meta.height ?? 1024) * w) / (meta.width ?? 1024));
+
+  // Macia: reduz pela metade e reamplia.
+  const macia = await sharp(input)
+    .rotate()
+    .resize(Math.round(w * 0.55), Math.round(h * 0.55), { fit: "fill" })
+    .removeAlpha()
+    .resize(w, h, { fit: "fill", kernel: "cubic" })
+    .blur(0.6)
+    .modulate({ saturation: 0.72 })
+    // Contraste baixo; preto vira cinza-marrom e o branco fica creme (azul mais baixo nos claros).
+    .linear([0.82, 0.82, 0.78], [34, 30, 30])
+    .toBuffer();
+
+  // Grão em meia resolução, reampliado: fica com cara de papel, não de ruído digital.
+  const gw = Math.round(w / 2), gh = Math.round(h / 2);
+  const grao = await sharp(noiseBuffer(gw, gh, 7, options?.seed), { raw: { width: gw, height: gh, channels: 1 } })
+    .resize(w, h)
+    .png()
+    .toBuffer();
+
+  return sharp(macia).composite([{ input: grao, blend: "overlay" }]).jpeg({ quality: 85 }).toBuffer();
+}
+
 /** Nível sugerido por estilo de captura (null = não degradar). */
 export function degradeLevelForStyle(captureStyle?: string | null): DegradeLevel | null {
   switch (captureStyle) {

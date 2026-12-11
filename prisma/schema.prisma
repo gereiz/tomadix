@@ -242,6 +242,9 @@ model Workspace {
   generatedVideos             GeneratedVideo[]
   transfersFrom               ProjectOwnershipTransfer[] @relation("TransfersFrom")
   transfersTo                 ProjectOwnershipTransfer[] @relation("TransfersTo")
+  estudioEsteticas            EstudioEstetica[]
+  estudioPersonagens          EstudioPersonagem[]
+  estudioIdeiasSalvas         EstudioIdeiaSalva[]
   createdAt                   DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
@@ -1198,6 +1201,7 @@ model GeneratedImage {
   environment      Environment?    @relation(fields: [environmentId], references: [id], onDelete: SetNull)
   scene            Scene?          @relation(fields: [sceneId], references: [id], onDelete: SetNull)
   promptVersion    PromptVersion?  @relation(fields: [promptVersionId], references: [id], onDelete: SetNull)
+  estudioInspiracao EstudioInspiracao?
 
   @@index([workspaceId, createdAt(sort: Desc)])
   @@index([userId, createdAt(sort: Desc)])
@@ -1432,3 +1436,74 @@ model VideoOperationLog {
   @@index([workspaceId, createdAt(sort: Desc)])
 }
 
+
+// ===================== Estúdio Viral =====================
+// Tabelas próprias do módulo Estúdio Viral (criação rápida de imagens com estética, câmera e estranheza).
+
+/// Estética pessoal ("minha estética"), criada a partir de imagens de referência ou importada em JSON.
+model EstudioEstetica {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  nome        String
+  descricao   String    @default("")
+  /// estilo, realismo, paleta, luz, texturas, camera, clima, prompt_base, prompt_negativo
+  dados       Json      @default("{}")
+  capaUrl     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+}
+
+/// Personagem com fotos de referência para manter a mesma identidade em várias imagens.
+model EstudioPersonagem {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  nome        String
+  descricao   String    @default("")
+  /// Lista de URLs públicas das fotos de referência (/generated-images/...).
+  referencias Json      @default("[]")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+}
+
+/// Imagem que o usuário publicou (sem o nome dele) no feed Inspirações.
+model EstudioInspiracao {
+  id        String         @id @default(cuid())
+  imageId   String         @unique
+  createdAt DateTime       @default(now())
+  image     GeneratedImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt(sort: Desc)])
+}
+
+/// Lote semanal da Máquina de Ideias (global, um por semana e idioma).
+model EstudioIdeiaLote {
+  id        String   @id @default(cuid())
+  /// Semana ISO, ex.: "2026-W50".
+  semana    String
+  idioma    String   @default("pt")
+  dados     Json
+  createdAt DateTime @default(now())
+
+  @@unique([semana, idioma])
+}
+
+/// Ideia (tema com cenas) salva pelo usuário.
+model EstudioIdeiaSalva {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  /// Cópia do tema salvo, para não sumir quando o lote da semana expirar.
+  ideia       Json
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+}

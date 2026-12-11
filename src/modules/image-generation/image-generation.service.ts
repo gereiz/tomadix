@@ -23,6 +23,10 @@ export interface DirectImageGenerationInput {
   resolution?: string;
   negativePrompt?: string;
   referenceImageUrl?: string;
+  /** Referências inline (base64), usadas por provedores multimodais como o Gemini. */
+  referenceImages?: { mimeType: string; data: string }[];
+  /** O chamador já montou o prompt final (ex.: Estúdio Viral): não aplica o enriquecimento cinematográfico. */
+  skipEnrichment?: boolean;
   seed?: number;
   projectId?: string;
   characterId?: string;
@@ -34,6 +38,8 @@ export interface DirectImageGenerationInput {
   captureStyle?: string;
   /** Degradação real da imagem (granulado/baixa resolução). Padrão: segue o estilo de captura. */
   degradeImage?: boolean;
+  /** Tratamento extra da imagem antes de salvar (ex.: filtro da estética do Estúdio). */
+  posProcessar?: (buffer: Buffer) => Promise<Buffer>;
   metadata?: Record<string, any>;
 }
 
@@ -120,17 +126,19 @@ export class ImageGenerationService {
     }
 
     // 0.1 Enriquecimento cinematográfico consistente herdando os parâmetros do projeto (exceto o que o usuário já especificou)
-    const enrichment = await CinematicPromptEnricher.enrich({
-      userPrompt: prompt,
-      projectId: effectiveProjectId,
-      workspaceId,
-      characterId,
-      environmentId,
-      sceneId,
-      negativePrompt,
-      aspectRatio,
-      captureStyle: input.captureStyle,
-    });
+    const enrichment = input.skipEnrichment
+      ? { enrichedPrompt: prompt, enrichedNegativePrompt: negativePrompt, appliedDirectives: [] as string[], skippedDirectives: [] as string[] }
+      : await CinematicPromptEnricher.enrich({
+          userPrompt: prompt,
+          projectId: effectiveProjectId,
+          workspaceId,
+          characterId,
+          environmentId,
+          sceneId,
+          negativePrompt,
+          aspectRatio,
+          captureStyle: input.captureStyle,
+        });
     const effectivePrompt = enrichment.enrichedPrompt;
     const effectiveNegativePrompt = enrichment.enrichedNegativePrompt || negativePrompt;
 
@@ -181,6 +189,7 @@ export class ImageGenerationService {
           resolution,
           negativePrompt: effectiveNegativePrompt,
           referenceImageUrl,
+          referenceImages: input.referenceImages,
           seed,
           responseFormat: "b64_json",
         };
@@ -201,6 +210,7 @@ export class ImageGenerationService {
       workspaceId,
       degradeLevel:
         input.degradeImage === false ? null : degradeLevelForStyle(input.captureStyle),
+      posProcessar: input.posProcessar,
     });
 
     // 5. Gravar registro definitivo no histórico de imagens geradas

@@ -9,6 +9,8 @@ export interface ImageGenerationOptions {
   height?: number;
   negativePrompt?: string;
   referenceImageUrl?: string;
+  /** Imagens de referência enviadas inline (base64 sem prefixo data:). */
+  referenceImages?: { mimeType: string; data: string }[];
   n?: number;
   responseFormat?: "b64_json" | "url";
   seed?: number;

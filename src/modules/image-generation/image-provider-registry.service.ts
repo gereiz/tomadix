@@ -1,12 +1,21 @@
 import { db } from "@/lib/db";
 import { ImageProviderConfig, ImageModelConfig, ImageProviderStatus } from "@prisma/client";
 import { PollinationsImageProvider } from "./pollinations-image-provider";
+import { GeminiImageProvider } from "./gemini-image-provider";
 import { ImageGenerationProvider } from "./image-provider.interface";
 import { ImageModelDefinition, ImageConnectionTestResult, ImageGenerationError } from "./image-generation.types";
 
+// Valores da primeira configuração de cada provedor, criada automaticamente.
+const PADROES: Record<string, { name: string; baseUrl: string; defaultModel: string; envKey?: string }> = {
+  pollinations: { name: "Pollinations.ai", baseUrl: "https://gen.pollinations.ai", defaultModel: "flux", envKey: "POLLINATIONS_API_KEY" },
+  // As chaves do Gemini ficam no gerenciador de chaves Gemini, não aqui.
+  gemini: { name: "Google Gemini (Nano Banana)", baseUrl: "https://generativelanguage.googleapis.com", defaultModel: "gemini-3.1-flash-image" },
+};
+
 export class ImageProviderRegistryService {
-  private static providers: Map<string, ImageGenerationProvider> = new Map([
+  private static providers: Map<string, ImageGenerationProvider> = new Map<string, ImageGenerationProvider>([
     ["pollinations", new PollinationsImageProvider()],
+    ["gemini", new GeminiImageProvider()],
   ]);
 
   /**
@@ -47,17 +56,19 @@ export class ImageProviderRegistryService {
     });
 
     if (!config) {
-      const envKey = process.env.POLLINATIONS_API_KEY || "";
+      const padrao = PADROES[providerId] || PADROES.pollinations;
+      const envKey = (padrao.envKey && process.env[padrao.envKey]) || "";
+      const semChavePropria = providerId === "gemini";
       config = await db.imageProviderConfig.create({
         data: {
           providerId,
-          name: "Pollinations.ai",
+          name: padrao.name,
           apiKey: envKey,
-          maskedKey: envKey ? this.maskApiKey(envKey) : "(não configurada)",
-          baseUrl: "https://gen.pollinations.ai",
+          maskedKey: semChavePropria ? "(chaves do Gemini)" : envKey ? this.maskApiKey(envKey) : "(não configurada)",
+          baseUrl: padrao.baseUrl,
           isActive: true,
-          defaultModel: "flux",
-          connectionStatus: envKey ? ImageProviderStatus.CONNECTED : ImageProviderStatus.UNCONFIGURED,
+          defaultModel: padrao.defaultModel,
+          connectionStatus: semChavePropria || envKey ? ImageProviderStatus.CONNECTED : ImageProviderStatus.UNCONFIGURED,
         },
       });
 
@@ -267,7 +278,7 @@ export class ImageProviderRegistryService {
             pricingInfo: model.pricingInfo || {},
             isAvailable: true,
             isEnabled: true,
-            isDefault: model.isDefault || model.modelId === "flux",
+            isDefault: model.isDefault || model.modelId === (PADROES[providerId]?.defaultModel ?? "flux"),
             defaultCreditCost: model.defaultCreditCost || null,
             displayOrder: model.displayOrder ?? 0,
           },

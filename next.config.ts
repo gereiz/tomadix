@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["imapflow", "mailparser", "nodemailer", "@google/genai", "bcryptjs"],
   experimental: {
     optimizePackageImports: ["@xyflow/react"],
+    // O middleware corta corpos acima de 10 MB; o filtro de vídeo do Estúdio aceita até 100 MB.
+    middlewareClientMaxBodySize: "110mb",
   },
   eslint: {
     ignoreDuringBuilds: true,

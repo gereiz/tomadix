@@ -15,6 +15,7 @@ import {
   GeminiTimeoutError,
 } from "@/modules/ai/gemini-provider";
 import { GeminiMultiProvider } from "@/modules/ai/gemini-multi-provider";
+import { GEMINI_MODELO_RESERVA } from "@/modules/ai/gemini-provider";
 import { ParameterService } from "@/modules/parameters/parameter.service";
 
 interface InlineDataPart {
@@ -140,7 +141,7 @@ export class CinematicAnalysisService {
     workspaceId: string
   ): Promise<CinematicAnalysisResult> {
     const analysisId = `analysis_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
-    const selectedModel = "gemini-2.5-flash";
+    const selectedModel = process.env.GEMINI_DEFAULT_MODEL || "gemini-3.5-flash";
 
     // Resolução da imagem principal
     const primaryImagePart = this.resolveImagePart(input.image);
@@ -278,7 +279,7 @@ Importante: Em "technicalData" e em todos os "prompts", combine os parâmetros g
         async (activeApiKey, currentSelectedModel) => {
           const ai = new GoogleGenAI({ apiKey: activeApiKey });
           const candidateModels = Array.from(
-            new Set([currentSelectedModel, "gemini-2.5-flash"])
+            new Set([currentSelectedModel, GEMINI_MODELO_RESERVA])
           );
 
           let attemptErr: any = null;

@@ -2,6 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
 import { GeminiMultiProvider } from "./gemini-multi-provider";
 
+/** Modelo de reserva quando o principal falha (o gemini-2.5-flash foi desativado pelo Google em 2026). */
+export const GEMINI_MODELO_RESERVA = "gemini-3.5-flash-lite";
+
 export class GeminiError extends Error {
   constructor(message: string, public code: string, public statusCode: number = 500) {
     super(message);
@@ -72,7 +75,8 @@ export async function generateStructuredJson<T>(
   }
 ): Promise<GeminiStructuredOutput<T>> {
   const primaryModel = options?.model || process.env.GEMINI_DEFAULT_MODEL || "gemini-3.5-flash";
-  const timeoutMs = options?.timeoutMs || 45000;
+  // Sem valor explícito, vale o limite configurado em Admin > Gemini.
+  const timeoutMs = options?.timeoutMs;
   const feature = options?.feature || "STRUCTURED_GENERATION";
   const operationId = options?.operationId || `op_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 
@@ -94,7 +98,7 @@ export async function generateStructuredJson<T>(
     async (activeApiKey, currentSelectedModel) => {
       // Modelos resilientes reais oficiais para tolerância a picos de demanda 503 dentro da chave ativa
       const candidateModels = Array.from(
-        new Set([currentSelectedModel, "gemini-2.5-flash"])
+        new Set([currentSelectedModel, GEMINI_MODELO_RESERVA])
       ).filter(Boolean);
 
       const ai = new GoogleGenAI({ apiKey: activeApiKey });

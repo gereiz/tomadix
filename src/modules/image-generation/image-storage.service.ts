@@ -39,8 +39,10 @@ export class ImageStorageService {
     workspaceId: string;
     /** Se informado, aplica degradação real (granulado/baixa resolução) antes de salvar. */
     degradeLevel?: DegradeLevel | null;
+    /** Tratamento extra antes de salvar (ex.: filtro da estética do Estúdio). Tem prioridade sobre degradeLevel. */
+    posProcessar?: (buffer: Buffer) => Promise<Buffer>;
   }): Promise<{ publicUrl: string; storageKey: string }> {
-    const { b64Json, imageUrl, userId, degradeLevel } = params;
+    const { b64Json, imageUrl, userId, degradeLevel, posProcessar } = params;
 
     const now = new Date();
     const yearMonth = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -79,7 +81,11 @@ export class ImageStorageService {
         // Otimizar e comprimir em WebP de alta fidelidade visual (reduz ~70-80% do payload)
         let finalBuffer = buffer;
         try {
-          const source = degradeLevel ? await degradeImage(buffer, degradeLevel) : buffer;
+          const source = posProcessar
+            ? await posProcessar(buffer)
+            : degradeLevel
+              ? await degradeImage(buffer, degradeLevel)
+              : buffer;
           finalBuffer = await sharp(source)
             .webp({ quality: 85, effort: 4 })
             .toBuffer();
@@ -124,6 +130,24 @@ export class ImageStorageService {
   /**
    * Remove o arquivo físico de uma imagem gerada do disco da aplicação.
    */
+  /**
+   * Lê de volta uma imagem salva por persistImage (ex.: para reenviar como referência a um modelo).
+   * Aceita a URL pública "/generated-images/AAAA/MM/arquivo.webp". Retorna null se não achar.
+   */
+  static async readImage(publicUrl: string): Promise<Buffer | null> {
+    const relativo = publicUrl.replace(/^\/?generated-images\//, "");
+    if (!relativo || relativo.includes("..") || /^(https?:|data:)/.test(publicUrl)) return null;
+    const bases = [this.getStorageBaseDir(), path.join(process.cwd(), "public", "generated-images")];
+    for (const base of bases) {
+      try {
+        return await fs.readFile(path.join(base, relativo));
+      } catch {
+        // tenta o próximo local
+      }
+    }
+    return null;
+  }
+
   static async deleteImage(imageUrlOrStorageKey: string): Promise<boolean> {
     if (!imageUrlOrStorageKey || imageUrlOrStorageKey.startsWith("http://") || imageUrlOrStorageKey.startsWith("https://") || imageUrlOrStorageKey.startsWith("data:")) {
       return false;

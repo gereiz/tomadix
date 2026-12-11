@@ -52,11 +52,11 @@ export class GeminiMultiProvider {
       workspaceId,
       projectId,
       userId,
-      timeoutMs = 45000,
     } = options;
 
     const overallStart = Date.now();
     const settings = await GeminiKeyManagerService.getSettings();
+    const timeoutMs = options.timeoutMs ?? settings.requestTimeoutMs ?? 45000;
 
     // 1. Obter chaves elegíveis no banco ordenadas pela estratégia de seleção ativa
     let candidateKeys = await GeminiKeyManagerService.getEligibleKeys(model);

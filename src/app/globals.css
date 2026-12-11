@@ -1,5 +1,16 @@
 /* Só varre src/ em busca de classes (não docs, testes nem HTML de referência). */
 @import "tailwindcss" source("../");
+@import "tw-animate-css";
+
+/* Variantes de estado usadas pelos componentes shadcn (base-ui) do Estúdio. */
+@custom-variant data-open { &:where([data-state="open"]), &:where([data-open]:not([data-open="false"])) { @slot; } }
+@custom-variant data-closed { &:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])) { @slot; } }
+@custom-variant data-checked { &:where([data-state="checked"]), &:where([data-checked]:not([data-checked="false"])) { @slot; } }
+@custom-variant data-selected { &:where([data-selected="true"]) { @slot; } }
+@custom-variant data-disabled { &:where([data-disabled="true"]), &:where([data-disabled]:not([data-disabled="false"])) { @slot; } }
+@custom-variant data-active { &:where([data-state="active"]), &:where([data-active]:not([data-active="false"])) { @slot; } }
+@custom-variant data-horizontal { &:where([data-orientation="horizontal"]) { @slot; } }
+@custom-variant data-vertical { &:where([data-orientation="vertical"]) { @slot; } }
 
 @theme {
   --color-surface: var(--brand-surface, #101418);
@@ -45,6 +56,23 @@
   --color-background: var(--brand-background, #101418);
   --color-on-background: var(--brand-text-primary, #e0e3e8);
   --color-surface-variant: #31353a;
+
+  /* Tokens no padrão shadcn, ligados às cores do Tomadix (Admin > Personalização). */
+  --color-foreground: var(--brand-text-primary, #e0e3e8);
+  --color-card: var(--brand-card, #1c2024);
+  --color-card-foreground: var(--brand-text-primary, #e0e3e8);
+  --color-popover: var(--brand-card, #1c2024);
+  --color-popover-foreground: var(--brand-text-primary, #e0e3e8);
+  --color-primary-foreground: var(--brand-on-primary, #090d16);
+  --color-secondary-foreground: var(--brand-on-secondary, #090d16);
+  --color-muted: var(--brand-surface, #262a2f);
+  --color-muted-foreground: var(--brand-text-secondary, #bbcabf);
+  --color-accent: #31353a;
+  --color-accent-foreground: var(--brand-text-primary, #e0e3e8);
+  --color-destructive: #ff6b5e;
+  --color-border: var(--brand-border, #3c4a42);
+  --color-input: var(--brand-border, #3c4a42);
+  --color-ring: var(--brand-primary, #4edea3);
 
   /* Aliases do Tailwind para herança das cores customizadas da marca */
   --color-emerald-50: color-mix(in srgb, var(--brand-primary) 10%, white);
@@ -429,4 +457,18 @@ html[data-theme="light"] textarea::placeholder {
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25) !important;
   border-radius: 12px !important;
   overflow: hidden;
+}
+
+/* ===================== Estúdio Viral ===================== */
+/* O Estúdio usa as mesmas cores do Tomadix (Admin > Personalização, salvas no banco). */
+@layer base {
+  .estudio {
+    background: var(--color-background);
+    color: var(--color-foreground);
+  }
+  .estudio *,
+  .estudio-portal,
+  .estudio-portal * {
+    border-color: var(--color-border);
+  }
 }
