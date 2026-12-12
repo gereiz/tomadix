@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ESTETICAS } from "@/modules/estudio/estudio.catalog";
-import { RECEITAS_VIDEO, aplicarFiltroVideo, crfDaReceita, lerVideo, montarFiltroVideo } from "@/modules/estudio/estudio.video";
+import { RECEITAS_VIDEO, aplicarFiltroVideo, lerVideo, montarFiltroVideo } from "@/modules/estudio/estudio.video";
 
 const temFfmpeg = !spawnSync(process.env.FFMPEG_PATH || "ffmpeg", ["-version"]).error;
 
@@ -21,7 +21,6 @@ describe("filtro de vídeo", () => {
     expect(g).toContain("drawgrid");
     expect(g).toContain("blend=all_mode=screen");
     expect(g).toMatch(/format=yuv420p\[v\]$/);
-    expect(crfDaReceita({ jpeg: 55 })).toBe(32);
   });
 
   it.skipIf(!temFfmpeg)("processa um vídeo de verdade e mantém o áudio", async () => {

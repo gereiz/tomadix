@@ -13,8 +13,8 @@ export const VIDEO_MAX_BYTES = 100 * 1024 * 1024;
  * As demais são as mesmas da imagem.
  */
 export const RECEITAS_VIDEO: Record<string, ReceitaFiltro> = {
-  fita95: { escala: 0.37, desfoque: 0.8, saturacao: 0.8, mult: [0.96, 0.92, 0.83], soma: [12, 12, 12], franja: 3, linhas: 0.06, grao: 5, jpeg: 70 },
-  "sol-velho": { escala: 0.55, desfoque: 0.6, saturacao: 0.72, mult: [0.82, 0.82, 0.78], soma: [34, 30, 30], grao: 7, graoTamanho: 2, jpeg: 85 },
+  fita95: { escala: 0.37, desfoque: 0.8, saturacao: 0.8, mult: [0.96, 0.92, 0.83], soma: [12, 12, 12], franja: 3, linhas: 0.06, grao: 5 },
+  "sol-velho": { escala: 0.55, desfoque: 0.6, saturacao: 0.72, mult: [0.82, 0.82, 0.78], soma: [34, 30, 30], grao: 7, graoTamanho: 2 },
   ...RECEITAS,
 };
 
@@ -62,11 +62,6 @@ export function montarFiltroVideo(rc: ReceitaFiltro, W: number, H: number): stri
   return `${grafo},${fim.join(",")}[v]`;
 }
 
-/** Qualidade JPEG da receita → CRF do H.264 (88 → ~19, 55 → ~32). */
-export function crfDaReceita(rc: ReceitaFiltro) {
-  return Math.round(18 + (90 - (rc.jpeg ?? 88)) * 0.4);
-}
-
 const FFMPEG = () => process.env.FFMPEG_PATH || "ffmpeg";
 
 function rodar(args: string[]): Promise<{ codigo: number; erro: string }> {
@@ -109,7 +104,7 @@ export async function aplicarFiltroVideo(entrada: Buffer, estetica: string): Pro
       "-hide_banner", "-y", "-i", ent, "-t", String(VIDEO_MAX_SEGUNDOS),
       "-filter_complex", montarFiltroVideo(rc, W, H), "-map", "[v]",
       ...(info.temAudio ? ["-map", "0:a:0?", "-c:a", "aac", "-b:a", "128k"] : []),
-      "-c:v", "libx264", "-preset", "veryfast", "-crf", String(crfDaReceita(rc)),
+      "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-maxrate", "8M", "-bufsize", "16M",
       "-movflags", "+faststart", sai,
     ];
     const r = await rodar(args);

@@ -121,7 +121,7 @@ export async function vhsImage(input: Buffer, options?: { seed?: number }): Prom
   }
 
   const pequeno = await sharp(out, { raw: { width: w, height: h, channels: 3 } }).jpeg({ quality: 45 }).toBuffer();
-  return sharp(pequeno).resize(outW, outH, { fit: "fill", kernel: "cubic" }).blur(0.8).jpeg({ quality: 82 }).toBuffer();
+  return sharp(pequeno).resize(outW, outH, { fit: "fill", kernel: "cubic" }).blur(0.8).jpeg({ quality: 90 }).toBuffer();
 }
 
 /**
@@ -153,7 +153,7 @@ export async function vintageImage(input: Buffer, options?: { seed?: number }): 
     .png()
     .toBuffer();
 
-  return sharp(macia).composite([{ input: grao, blend: "overlay" }]).jpeg({ quality: 85 }).toBuffer();
+  return sharp(macia).composite([{ input: grao, blend: "overlay" }]).jpeg({ quality: 90 }).toBuffer();
 }
 
 /** Nível sugerido por estilo de captura (null = não degradar). */

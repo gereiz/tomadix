@@ -30,7 +30,7 @@ const lista = (v?: string[]) => (v && v.length ? v.join(", ") : "");
  * Estéticas de foto/vídeo antigos ou amadores. Como nos estilos de captura do prompt-engine, o negativo
  * barra o acabamento moderno que os modelos aplicam por padrão.
  */
-const CAPTURA_REAL = new Set(["fita95", "sol-velho", "tubo80", "lavado", "madrugada", "flash", "pastel", "frio-roxo", "palco", "anos70", "meio-dia", "fita-quente", "ouro-escuro", "negativo80", "digital2000", "sem-saturacao"]);
+const CAPTURA_REAL = new Set(["fita95", "sol-velho", "filme-sol", "clipe90", "tubo80", "lavado", "madrugada", "flash", "pastel", "frio-roxo", "palco", "anos70", "meio-dia", "fita-quente", "ouro-escuro", "negativo80", "digital2000", "sem-saturacao"]);
 // Termos como "print" e "snapshot" fazem o gerador desenhar a foto física com moldura.
 const NEGATIVO_CAPTURA = "cinematic lighting, color grading, studio lighting, HDR, sharp 4k, crisp ultra HD, clean modern digital photo, clean CGI render, perfect composition, commercial look, photo border, white frame, picture frame, rounded corners, polaroid frame, photo of a photo";
 

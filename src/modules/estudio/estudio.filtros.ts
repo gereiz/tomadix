@@ -31,19 +31,19 @@ export interface ReceitaFiltro {
   /** Desvio do grão (0 a 255) e tamanho do grão (1 = ruído digital, 2 = grão de filme). */
   grao?: number;
   graoTamanho?: 1 | 2;
-  /** Qualidade JPEG da saída (baixa = blocos de compressão). */
-  jpeg?: number;
 }
 
 export const RECEITAS: Record<string, ReceitaFiltro> = {
-  tubo80: { escala: 0.4, saturacao: 1.6, mult: [1.02, 0.95, 1.03], soma: [4, 0, 6], franja: 3, linhas: 0.18, halo: 0.3, grao: 4, jpeg: 70 },
+  "filme-sol": { desfoque: 0.6, saturacao: 1.18, mult: [0.95, 0.91, 0.9], soma: [16, 13, 22], halo: 0.15, grao: 10, graoTamanho: 2 },
+  clipe90: { desfoque: 0.7, brilho: 0.82, saturacao: 0.74, mult: [0.95, 0.87, 0.91], soma: [16, 11, 15], grao: 9, graoTamanho: 2, vinheta: 0.25 },
+  tubo80: { escala: 0.4, saturacao: 1.6, mult: [1.02, 0.95, 1.03], soma: [4, 0, 6], franja: 3, linhas: 0.18, halo: 0.3, grao: 4 },
   sonho: { desfoque: 0.6, saturacao: 0.8, mult: [0.84, 0.84, 0.88], soma: [30, 24, 28], halo: 0.25, grao: 2, graoTamanho: 2 },
   lavado: { escala: 0.6, saturacao: 0.65, mult: [0.76, 0.88, 0.82], soma: [22, 40, 32], grao: 6, graoTamanho: 2 },
-  madrugada: { escala: 0.5, brilho: 0.5, saturacao: 0.6, mult: [0.78, 0.74, 0.68], soma: [8, 6, 4], grao: 14, vinheta: 0.4, jpeg: 70 },
+  madrugada: { escala: 0.5, brilho: 0.5, saturacao: 0.6, mult: [0.78, 0.74, 0.68], soma: [8, 6, 4], grao: 14, vinheta: 0.4 },
   flash: { escala: 0.7, saturacao: 1.15, mult: [1.12, 1.04, 0.95], soma: [-6, -8, -8], vinheta: 0.6, grao: 7, graoTamanho: 2 },
-  celular: { saturacao: 1.08, mult: [1.04, 1.04, 1.04], soma: [-4, -4, -4], nitidez: true, grao: 2, jpeg: 80 },
+  celular: { saturacao: 1.08, mult: [1.04, 1.04, 1.04], soma: [-4, -4, -4], nitidez: true, grao: 2 },
   pastel: { escala: 0.7, saturacao: 0.6, brilho: 1.1, mult: [0.78, 0.76, 0.76], soma: [52, 42, 44], grao: 3, graoTamanho: 2 },
-  "frio-roxo": { brilho: 0.85, saturacao: 0.9, mult: [0.95, 0.84, 1.12], soma: [8, 0, 16], grao: 9, vinheta: 0.3, jpeg: 75 },
+  "frio-roxo": { brilho: 0.85, saturacao: 0.9, mult: [0.95, 0.84, 1.12], soma: [8, 0, 16], grao: 9, vinheta: 0.3 },
   revista: { saturacao: 1.3, brilho: 1.03, mult: [1.12, 1.12, 1.12], soma: [-14, -14, -14], nitidez: true },
   cinema: { brilho: 0.85, saturacao: 1.05, mult: [1.16, 1.0, 0.9], soma: [-22, -2, 14], halo: 0.15, vinheta: 0.55, grao: 5, graoTamanho: 2 },
   glamour: { brilho: 0.75, mult: [1.12, 0.98, 0.8], soma: [-4, -6, -8], halo: 0.25, vinheta: 0.6, grao: 3, graoTamanho: 2 },
@@ -56,7 +56,7 @@ export const RECEITAS: Record<string, ReceitaFiltro> = {
   "ouro-escuro": { escala: 0.7, brilho: 0.75, mult: [1.15, 0.95, 0.65], soma: [6, 0, -4], vinheta: 0.55, grao: 5, graoTamanho: 2 },
   negativo80: { escala: 0.6, saturacao: 0.88, mult: [0.94, 0.92, 0.95], soma: [10, 10, 14], vinheta: 0.2, grao: 8, graoTamanho: 2 },
   contraluz: { brilho: 0.6, saturacao: 0.9, mult: [0.8, 0.95, 1.3], soma: [-14, -4, 14], halo: 0.6, vinheta: 0.6, grao: 6 },
-  digital2000: { escala: 0.5, nitidez: true, saturacao: 0.9, mult: [0.92, 0.95, 0.98], soma: [12, 12, 14], franja: 1, grao: 4, jpeg: 55 },
+  digital2000: { escala: 0.5, nitidez: true, saturacao: 0.9, mult: [0.92, 0.95, 0.98], soma: [12, 12, 14], franja: 1, grao: 4 },
   anime: { mediana: 7, niveis: 16, saturacao: 0.82, mult: [0.92, 0.92, 0.86], soma: [14, 12, 12], grao: 3, graoTamanho: 2 },
   glow: { brilho: 0.85, saturacao: 1.3, halo: 0.9, vinheta: 0.3 },
   "sem-saturacao": { escala: 0.6, saturacao: 0, mult: [0.86, 0.78, 0.62], soma: [34, 28, 20], vinheta: 0.4, grao: 6, graoTamanho: 2 },
@@ -141,7 +141,7 @@ export async function aplicarReceita(input: Buffer, rc: ReceitaFiltro, opcoes?: 
   // Cada camada sobre o resultado da anterior.
   for (const c of camadas) img = await sharp(img).composite([c]).toBuffer();
 
-  return sharp(img).jpeg({ quality: rc.jpeg ?? 88 }).toBuffer();
+  return sharp(img).jpeg({ quality: 90 }).toBuffer();
 }
 
 /** Aplica o filtro da estética. Lança erro se a estética não tiver filtro. */
